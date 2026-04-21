@@ -1,7 +1,8 @@
-import { Analytics } from "@vercel/analytics/next"
-import type { Metadata } from "next"
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
-import "./globals.css"
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import type { Metadata } from "next";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import "./globals.css";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -18,7 +19,7 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
 })
 
-const SITE_URL = "https://kontrast.dev"
+const SITE_URL = "https://www.kontrast.dev"
 const SITE_NAME = "kontrast"
 const SITE_TITLE =
   "kontrast — WCAG accessible color pairs"
@@ -104,7 +105,12 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased">
         {children}
-        {process.env.NODE_ENV === "production" && <Analytics />}
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+          )}
       </body>
     </html>
   )
