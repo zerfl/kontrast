@@ -1,10 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { AlertTriangle, ArrowLeftRight, CheckCircle2, Zap } from "lucide-react"
+import { AlgorithmPicker } from "@/components/chroma/algorithm-picker"
+import { ColorField } from "@/components/chroma/color-field"
+import { PreviewPanel } from "@/components/chroma/preview-panel"
+import { ResultsGrid } from "@/components/chroma/results-grid"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
-import { cn } from "@/lib/utils"
 import {
   applyBrightnessShift,
   contrastRatio,
@@ -13,10 +14,9 @@ import {
   normalizeHex,
   runFix,
 } from "@/lib/colorUtils"
-import { ColorField } from "@/components/chroma/color-field"
-import { AlgorithmPicker } from "@/components/chroma/algorithm-picker"
-import { ResultsGrid } from "@/components/chroma/results-grid"
-import { PreviewPanel } from "@/components/chroma/preview-panel"
+import { cn } from "@/lib/utils"
+import { AlertTriangle, ArrowLeftRight, CheckCircle2, Zap } from "lucide-react"
+import { useMemo, useState } from "react"
 
 type TargetPreset = {
   id: "AA-LG" | "AA" | "AAA-LG" | "AAA"
@@ -152,9 +152,6 @@ export default function Page() {
                 .dev
               </span>
             </h1>
-            <span className="ml-1 hidden text-xs text-muted-foreground md:inline">
-              WCAG 2.2 color-pair tuning
-            </span>
           </div>
           {/* Tapping the ratio on mobile jumps to the preview anchor. */}
           <a

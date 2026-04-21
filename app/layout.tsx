@@ -1,6 +1,6 @@
+import { Analytics } from "@vercel/analytics/next"
 import type { Metadata } from "next"
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
-import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
 const geist = Geist({
@@ -21,7 +21,7 @@ const instrumentSerif = Instrument_Serif({
 const SITE_URL = "https://kontrast.dev"
 const SITE_NAME = "kontrast"
 const SITE_TITLE =
-  "kontrast — WCAG contrast engineer for accessible color pairs"
+  "kontrast — WCAG accessible color pairs"
 const SITE_DESCRIPTION =
   "A precision tool for engineering WCAG-compliant color pairs. Lock a color, pick an algorithm, and tune the brightness bias until it passes AA or AAA. Built for designers and engineers who care about accessibility."
 
@@ -33,7 +33,6 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  generator: "v0.app",
   keywords: [
     "contrast",
     "color contrast",
@@ -86,8 +85,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icon-light-32x32.png", media: "(prefers-color-scheme: light)" },
-      { url: "/icon-dark-32x32.png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icon.png" },
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
     apple: "/apple-icon.png",
