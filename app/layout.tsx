@@ -19,8 +19,18 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
 })
 
-const SITE_URL = "https://www.kontrast.dev"
-const SITE_NAME = "kontrast"
+function getRequiredEnv(name: "SITE_URL" | "SITE_NAME") {
+  const value = process.env[name]
+
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`)
+  }
+
+  return value
+}
+
+const SITE_URL = getRequiredEnv("SITE_URL")
+const SITE_NAME = getRequiredEnv("SITE_NAME")
 const SITE_TITLE =
   "kontrast — WCAG accessible color pairs"
 const SITE_DESCRIPTION =
