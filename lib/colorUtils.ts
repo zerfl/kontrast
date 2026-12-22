@@ -240,6 +240,23 @@ function adjusting(args: FixArgs): "fg" | "bg" {
   return args.locked === "fg" ? "bg" : "fg"
 }
 
+type SearchResult = { bestRatio: number; distance: number }
+
+/* Choose between the lighter and the darker search result: the valid one
+ * closest to the original, or the higher ratio when neither is valid. */
+function pickBetter<T extends SearchResult>(
+  lighter: T,
+  darker: T,
+  target: number,
+): T {
+  const lighterOk = lighter.bestRatio >= target
+  const darkerOk = darker.bestRatio >= target
+  if (lighterOk && darkerOk) {
+    return lighter.distance <= darker.distance ? lighter : darker
+  }
+  return lighter.bestRatio >= darker.bestRatio ? lighter : darker
+}
+
 /* 1. Binary search in HSL lightness
  *
  * IMPORTANT: we search BOTH directions (darker AND lighter) and pick the
@@ -254,19 +271,22 @@ export function fixBinaryHsl(args: FixArgs): { fg: string; bg: string } {
   const targetHex = side === "fg" ? args.fg : args.bg
   const hsl = rgbToHsl(hexToRgb(targetHex))
 
+  const ratioOf = (color: HSL) => {
+    const hex = rgbToHex(hslToRgb(color))
+    return side === "fg"
+      ? contrastRatio(hex, args.bg)
+      : contrastRatio(args.fg, hex)
+  }
+
   const search = (goLighter: boolean) => {
     let lo = goLighter ? hsl.l : 0
     let hi = goLighter ? 100 : hsl.l
     let best = { ...hsl, l: goLighter ? 100 : 0 }
-    let bestRatio = 0
+    let bestRatio = ratioOf(best)
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2
       const candidate = { ...hsl, l: mid }
-      const candHex = rgbToHex(hslToRgb(candidate))
-      const ratio =
-        side === "fg"
-          ? contrastRatio(candHex, args.bg)
-          : contrastRatio(args.fg, candHex)
+      const ratio = ratioOf(candidate)
       if (ratio >= args.target) {
         best = candidate
         bestRatio = ratio
@@ -283,22 +303,12 @@ export function fixBinaryHsl(args: FixArgs): { fg: string; bg: string } {
 
   // If the user set an explicit bias, respect that direction.
   // Otherwise try both and pick the closer-to-original valid result.
-  let chosen: { best: HSL; bestRatio: number; distance: number }
-  if (args.bias > 0) chosen = search(true)
-  else if (args.bias < 0) chosen = search(false)
-  else {
-    const lighter = search(true)
-    const darker = search(false)
-    const lighterOk = lighter.bestRatio >= args.target
-    const darkerOk = darker.bestRatio >= args.target
-    if (lighterOk && darkerOk) {
-      chosen = lighter.distance <= darker.distance ? lighter : darker
-    } else if (lighterOk) chosen = lighter
-    else if (darkerOk) chosen = darker
-    // Neither direction reaches the target → keep the higher ratio so the
-    // diagnostic banner can explain what went wrong.
-    else chosen = lighter.bestRatio >= darker.bestRatio ? lighter : darker
-  }
+  const chosen =
+    args.bias > 0
+      ? search(true)
+      : args.bias < 0
+        ? search(false)
+        : pickBetter(search(true), search(false), args.target)
 
   let best = chosen.best
   const bestRatio = chosen.bestRatio
@@ -306,11 +316,7 @@ export function fixBinaryHsl(args: FixArgs): { fg: string; bg: string } {
   // Bias nudge (only when the target is already met).
   if (args.bias !== 0 && bestRatio >= args.target) {
     const nudged = Math.max(0, Math.min(100, best.l + args.bias * 0.15))
-    const candHex = rgbToHex(hslToRgb({ ...best, l: nudged }))
-    const ratio =
-      side === "fg"
-        ? contrastRatio(candHex, args.bg)
-        : contrastRatio(args.fg, candHex)
+    const ratio = ratioOf({ ...best, l: nudged })
     if (ratio >= args.target) best = { ...best, l: nudged }
   }
 
@@ -327,19 +333,22 @@ export function fixCielab(args: FixArgs): { fg: string; bg: string } {
   const targetHex = side === "fg" ? args.fg : args.bg
   const lab = rgbToLab(hexToRgb(targetHex))
 
+  const ratioOf = (color: LAB) => {
+    const hex = rgbToHex(labToRgb(color))
+    return side === "fg"
+      ? contrastRatio(hex, args.bg)
+      : contrastRatio(args.fg, hex)
+  }
+
   const search = (goLighter: boolean) => {
     let lo = goLighter ? lab.L : 0
     let hi = goLighter ? 100 : lab.L
     let best = { ...lab, L: goLighter ? 100 : 0 }
-    let bestRatio = 0
+    let bestRatio = ratioOf(best)
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2
       const candidate = { ...lab, L: mid }
-      const candHex = rgbToHex(labToRgb(candidate))
-      const ratio =
-        side === "fg"
-          ? contrastRatio(candHex, args.bg)
-          : contrastRatio(args.fg, candHex)
+      const ratio = ratioOf(candidate)
       if (ratio >= args.target) {
         best = candidate
         bestRatio = ratio
@@ -353,30 +362,47 @@ export function fixCielab(args: FixArgs): { fg: string; bg: string } {
     return { best, bestRatio, distance: Math.abs(best.L - lab.L) }
   }
 
-  let chosen: { best: LAB; bestRatio: number; distance: number }
-  if (args.bias > 0) chosen = search(true)
-  else if (args.bias < 0) chosen = search(false)
-  else {
-    const lighter = search(true)
-    const darker = search(false)
-    const lighterOk = lighter.bestRatio >= args.target
-    const darkerOk = darker.bestRatio >= args.target
-    if (lighterOk && darkerOk) {
-      chosen = lighter.distance <= darker.distance ? lighter : darker
-    } else if (lighterOk) chosen = lighter
-    else if (darkerOk) chosen = darker
-    else chosen = lighter.bestRatio >= darker.bestRatio ? lighter : darker
+  // With a and b kept, L* 0 and 100 clip to tinted colors instead of pure
+  // black and white. When lightness alone falls short, hold L* at the extreme
+  // and give up only as much chroma as the target needs.
+  const desaturate = (goLighter: boolean) => {
+    const L = goLighter ? 100 : 0
+    let lo = 0
+    let hi = 1
+    let best: LAB = { L, a: 0, b: 0 }
+    let bestRatio = ratioOf(best)
+    for (let i = 0; i < 40; i++) {
+      const keep = (lo + hi) / 2
+      const candidate = { L, a: lab.a * keep, b: lab.b * keep }
+      const ratio = ratioOf(candidate)
+      if (ratio >= args.target) {
+        best = candidate
+        bestRatio = ratio
+        lo = keep
+      } else {
+        hi = keep
+      }
+    }
+    return { best, bestRatio, distance: Math.abs(L - lab.L) }
+  }
+
+  const solve = (run: typeof search) =>
+    args.bias > 0
+      ? run(true)
+      : args.bias < 0
+        ? run(false)
+        : pickBetter(run(true), run(false), args.target)
+
+  let chosen = solve(search)
+  if (chosen.bestRatio < args.target) {
+    chosen = pickBetter(chosen, solve(desaturate), args.target)
   }
 
   let best = chosen.best
 
   if (args.bias !== 0) {
     const nudged = Math.max(0, Math.min(100, best.L + args.bias * 0.12))
-    const candHex = rgbToHex(labToRgb({ ...best, L: nudged }))
-    const ratio =
-      side === "fg"
-        ? contrastRatio(candHex, args.bg)
-        : contrastRatio(args.fg, candHex)
+    const ratio = ratioOf({ ...best, L: nudged })
     if (ratio >= args.target) best = { ...best, L: nudged }
   }
 
@@ -397,7 +423,11 @@ export function fixDirectLuma(args: FixArgs): { fg: string; bg: string } {
     let lo = 0
     let hi = 1
     let best = anchor
-    let bestRatio = 0
+    const anchorHex = rgbToHex(anchor)
+    let bestRatio =
+      side === "fg"
+        ? contrastRatio(anchorHex, args.bg)
+        : contrastRatio(args.fg, anchorHex)
     let bestT = 1
     for (let i = 0; i < 40; i++) {
       const t = (lo + hi) / 2
@@ -426,20 +456,12 @@ export function fixDirectLuma(args: FixArgs): { fg: string; bg: string } {
   const white: RGB = { r: 255, g: 255, b: 255 }
   const black: RGB = { r: 0, g: 0, b: 0 }
 
-  let chosen: ReturnType<typeof searchToward>
-  if (args.bias > 0) chosen = searchToward(white)
-  else if (args.bias < 0) chosen = searchToward(black)
-  else {
-    const lighter = searchToward(white)
-    const darker = searchToward(black)
-    const lighterOk = lighter.bestRatio >= args.target
-    const darkerOk = darker.bestRatio >= args.target
-    if (lighterOk && darkerOk) {
-      chosen = lighter.distance <= darker.distance ? lighter : darker
-    } else if (lighterOk) chosen = lighter
-    else if (darkerOk) chosen = darker
-    else chosen = lighter.bestRatio >= darker.bestRatio ? lighter : darker
-  }
+  const chosen =
+    args.bias > 0
+      ? searchToward(white)
+      : args.bias < 0
+        ? searchToward(black)
+        : pickBetter(searchToward(white), searchToward(black), args.target)
 
   let best = chosen.best
   const anchor = chosen.anchor

@@ -3,7 +3,7 @@
 import { Lock, LockOpen, Pipette } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { parseHex } from "@/lib/colorUtils"
-import { useId, useState, useEffect } from "react"
+import { useId, useState } from "react"
 
 type Props = {
   label: string
@@ -30,10 +30,12 @@ export function ColorField({
   const [invalid, setInvalid] = useState(false)
 
   // keep text in sync when value changes from outside
-  useEffect(() => {
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
     setRaw(value.replace(/^#/, ""))
     setInvalid(false)
-  }, [value])
+  }
 
   const handleBlur = () => {
     const normalized = parseHex(raw)
