@@ -15,38 +15,37 @@ export function OutputBar({ fg, bg, query }: Props) {
   return (
     <section
       aria-label="Copy output"
-      className="grid grid-cols-2 gap-2 rounded-md border border-border bg-card p-3 sm:flex sm:flex-wrap"
+      className="grid grid-cols-2 gap-px border-b border-foreground bg-border @3xl:grid-cols-4"
     >
       <CopyButton
         name={`foreground ${fg}`}
         getText={() => fg}
         icon={<Swatch color={fg} />}
       >
-        <span className="font-mono">{fg}</span>
+        <span className="font-bold uppercase tabular-nums">{fg}</span>
       </CopyButton>
       <CopyButton
         name={`background ${bg}`}
         getText={() => bg}
         icon={<Swatch color={bg} />}
       >
-        <span className="font-mono">{bg}</span>
+        <span className="font-bold uppercase tabular-nums">{bg}</span>
       </CopyButton>
       <CopyButton
-        name="CSS vars"
+        name="CSS variables"
         getText={() =>
           `:root {\n  --foreground: ${fg};\n  --background: ${bg};\n}\n`
         }
-        icon={<Braces className="h-3.5 w-3.5" aria-hidden />}
+        icon={<Braces className="size-5" aria-hidden />}
       >
-        CSS vars
+        CSS variables
       </CopyButton>
       <CopyButton
         name="link"
         getText={() =>
           `${window.location.origin}${window.location.pathname}?${query}`
         }
-        icon={<Link2 className="h-3.5 w-3.5" aria-hidden />}
-        className="sm:ml-auto"
+        icon={<Link2 className="size-5" aria-hidden />}
       >
         Link
       </CopyButton>
@@ -58,7 +57,7 @@ function Swatch({ color }: { color: string }) {
   return (
     <span
       aria-hidden
-      className="h-3.5 w-3.5 shrink-0 rounded-sm ring-1 ring-inset ring-border"
+      className="size-5 shrink-0 border border-input"
       style={{ backgroundColor: color }}
     />
   )
@@ -68,13 +67,11 @@ function CopyButton({
   name,
   getText,
   icon,
-  className,
   children,
 }: {
   name: string
   getText: () => string
   icon: React.ReactNode
-  className?: string
   children: React.ReactNode
 }) {
   // A new object per click restarts the timer when tapping repeatedly.
@@ -102,21 +99,18 @@ function CopyButton({
       type="button"
       onClick={copy}
       aria-label={`Copy ${name}`}
-      className={cn(
-        "flex h-9 items-center gap-2 rounded-sm border border-border bg-background/60 px-2.5 text-xs transition-colors hover:border-foreground/40",
-        className,
-      )}
+      className="flex min-h-14 items-center gap-2.5 bg-background px-4 text-left text-sm font-medium hover:bg-muted focus-visible:-outline-offset-2 sm:px-6"
     >
       {icon}
       {children}
       <StatusIcon
         aria-hidden
         className={cn(
-          "ml-auto h-3.5 w-3.5 shrink-0",
+          "ml-auto size-4 shrink-0",
           !result
             ? "text-muted-foreground"
             : result.ok
-              ? "text-primary"
+              ? "text-foreground"
               : "text-destructive",
         )}
       />
