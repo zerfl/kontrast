@@ -1,33 +1,16 @@
 "use client"
 
 import type { FixingAlgorithm } from "@/lib/colorUtils"
-import { cn } from "@/lib/utils"
 
 const OPTIONS: {
   id: FixingAlgorithm
   name: string
   desc: string
 }[] = [
-  {
-    id: "binary-hsl",
-    name: "Binary HSL",
-    desc: "Binary search over HSL lightness. Fast and hue-stable.",
-  },
-  {
-    id: "cielab",
-    name: "CIELAB L*",
-    desc: "Adjusts L* in CIELAB. Best perceptual hue preservation.",
-  },
-  {
-    id: "direct-luma",
-    name: "Direct Luma",
-    desc: "Linear mix toward black or white. Minimal shifts.",
-  },
-  {
-    id: "annealing",
-    name: "Annealing",
-    desc: "Simulated annealing in LAB. Allows chroma adaptation.",
-  },
+  { id: "cielab", name: "CIELAB L*", desc: "Keeps the perceived hue best" },
+  { id: "binary-hsl", name: "Binary HSL", desc: "Changes HSL lightness only" },
+  { id: "direct-luma", name: "Direct Luma", desc: "Mixes in black or white" },
+  { id: "annealing", name: "Annealing", desc: "May also change the chroma" },
 ]
 
 type Props = {
@@ -38,45 +21,28 @@ type Props = {
 
 export function AlgorithmPicker({ value, onChange, disabled }: Props) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Fixing algorithm"
-      className={cn(
-        "grid grid-cols-1 gap-2 sm:grid-cols-2",
-        disabled && "opacity-50",
-      )}
-    >
-      {OPTIONS.map((opt) => {
-        const active = value === opt.id
-        return (
-          <button
-            key={opt.id}
-            role="radio"
-            aria-checked={active}
-            disabled={disabled}
-            onClick={() => onChange(opt.id)}
-            className={cn(
-              "flex flex-col gap-1 rounded-md border bg-card p-3 text-left transition-colors",
-              "hover:border-foreground/40",
-              active ? "border-primary bg-primary/5" : "border-border",
-              disabled && "cursor-not-allowed hover:border-border",
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">{opt.name}</span>
-              <span
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  active ? "bg-primary" : "bg-border",
-                )}
-              />
-            </div>
-            <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
-              {opt.desc}
-            </p>
-          </button>
-        )
-      })}
-    </div>
+    <fieldset disabled={disabled} className="disabled:opacity-50">
+      <legend className="sr-only">Fixing algorithm</legend>
+      {OPTIONS.map((opt) => (
+        <label
+          key={opt.id}
+          className="group flex min-h-11 items-center gap-3 border-t border-border text-sm has-enabled:hover:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-ring"
+        >
+          <input
+            type="radio"
+            name="algorithm"
+            checked={value === opt.id}
+            onChange={() => onChange(opt.id)}
+            className="size-4 shrink-0 accent-foreground outline-none"
+          />
+          <span className="w-24 shrink-0 font-semibold group-has-checked:font-extrabold">
+            {opt.name}
+          </span>
+          <span className="py-1 text-[13px] leading-snug text-muted-foreground">
+            {opt.desc}
+          </span>
+        </label>
+      ))}
+    </fieldset>
   )
 }

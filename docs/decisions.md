@@ -10,6 +10,11 @@
 - The page reads its state from the URL on the server, so shared links render without a flash of the default colors; the page is therefore rendered per request.
 - The URL is rewritten in place (no history entries) and always lists every setting, so links keep working if a default changes.
 - Copied CSS variables are named `--foreground` and `--background`.
-- The link preview is one static 1200×630 PNG (`app/opengraph-image.png`) for the whole site, so no fonts or rendering code ship for it; its ratios come from the default color pair before and after the CIELAB fix.
+- The link preview is one static 1200×630 PNG (`app/opengraph-image.png`) for the whole site, so no fonts or rendering code ship for it; it shows the default color pair after the CIELAB fix.
 - CI starts only by hand (`workflow_dispatch`) to save GitHub Actions minutes; checks run locally before merging.
 - Only interface components the app uses are kept in `components/ui`; add others with the shadcn CLI when needed.
+- The interface is black and white only (red for errors), so the only color on the page is the pair being edited; pass is solid and fail is outlined instead of green and red.
+- Light and dark follow the system setting; there is no theme switch.
+- The large ratio and the preview are painted in the output pair and may be illegible on purpose; the same information is always repeated in the interface colors.
+- The preview uses the two exact colors without tints, because a tint has a different contrast than the ratio shown.
+- Archivo is the only typeface; its width axis gives the wide cut used for the wordmark, ratio and values.
