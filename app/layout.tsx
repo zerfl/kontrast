@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
+import { getSiteName, getSiteUrl } from "@/lib/siteConfig";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -10,18 +11,8 @@ const archivo = Archivo({
   variable: "--font-archivo",
 })
 
-function getRequiredEnv(name: "SITE_URL" | "SITE_NAME") {
-  const value = process.env[name]
-
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`)
-  }
-
-  return value
-}
-
-const SITE_URL = getRequiredEnv("SITE_URL")
-const SITE_NAME = getRequiredEnv("SITE_NAME")
+const SITE_URL = getSiteUrl(process.env)
+const SITE_NAME = getSiteName(process.env)
 const SITE_TITLE =
   "kontrast — WCAG accessible color pairs"
 const SITE_DESCRIPTION =
