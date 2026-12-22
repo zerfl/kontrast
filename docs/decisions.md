@@ -7,4 +7,5 @@
 - CI is one job with sequential steps; its `SITE_URL` and `SITE_NAME` are placeholders used only for the build.
 - Hex fields keep invalid text visible instead of filtering or truncating it, so a typo or pasted color name never turns into a different valid color.
 - `normalizeHex` keeps its black fallback for internal callers; user input goes through `parseHex`, which returns `null` when invalid.
+- The link preview is one static 1200×630 PNG (`app/opengraph-image.png`) for the whole site, so no fonts or rendering code ship for it; its ratios come from the default color pair before and after the CIELAB fix.
 - CI starts only by hand (`workflow_dispatch`) to save GitHub Actions minutes; checks run locally before merging.
