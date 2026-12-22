@@ -18,3 +18,8 @@
 - The large ratio and the preview are painted in the output pair and may be illegible on purpose; the same information is always repeated in the interface colors.
 - The preview uses the two exact colors without tints, because a tint has a different contrast than the ratio shown.
 - Archivo is the only typeface; its width axis gives the wide cut used for the wordmark, ratio and values.
+- Exactly one color is always kept; the old "neither locked" state behaved like keeping the background, so `lock=none` links now read as that.
+- Fixing is a button with an undo instead of a switch, and choosing a method also turns the fix on; the URL still stores it as `fix`.
+- Swapping also swaps which side is kept, so the same color stays protected.
+- Brightness and method sit in a closed "Fine-tune" section that opens by itself when a link uses them.
+- The target picker shows which levels the pair reaches, so there is no separate results table.

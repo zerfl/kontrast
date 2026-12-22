@@ -13,23 +13,22 @@ type Props = {
 
 export function OutputBar({ fg, bg, query }: Props) {
   return (
-    <section
-      aria-label="Copy output"
-      className="grid grid-cols-2 gap-px border-b border-foreground bg-border @3xl:grid-cols-4"
+    <div
+      className="grid grid-cols-2 gap-px border border-input bg-input"
     >
       <CopyButton
         name={`foreground ${fg}`}
         getText={() => fg}
         icon={<Swatch color={fg} />}
       >
-        <span className="font-bold uppercase tabular-nums">{fg}</span>
+        <Label name="Foreground" value={fg.toUpperCase()} />
       </CopyButton>
       <CopyButton
         name={`background ${bg}`}
         getText={() => bg}
         icon={<Swatch color={bg} />}
       >
-        <span className="font-bold uppercase tabular-nums">{bg}</span>
+        <Label name="Background" value={bg.toUpperCase()} />
       </CopyButton>
       <CopyButton
         name="CSS variables"
@@ -38,7 +37,7 @@ export function OutputBar({ fg, bg, query }: Props) {
         }
         icon={<Braces className="size-5" aria-hidden />}
       >
-        CSS variables
+        <Label name="Both as" value="CSS" />
       </CopyButton>
       <CopyButton
         name="link"
@@ -47,9 +46,18 @@ export function OutputBar({ fg, bg, query }: Props) {
         }
         icon={<Link2 className="size-5" aria-hidden />}
       >
-        Link
+        <Label name="Share a" value="Link" />
       </CopyButton>
-    </section>
+    </div>
+  )
+}
+
+function Label({ name, value }: { name: string; value: string }) {
+  return (
+    <span className="min-w-0">
+      <span className="block text-xs text-muted-foreground">{name}</span>
+      <span className="block font-bold tabular-nums">{value}</span>
+    </span>
   )
 }
 
@@ -99,14 +107,20 @@ function CopyButton({
       type="button"
       onClick={copy}
       aria-label={`Copy ${name}`}
-      className="flex min-h-14 items-center gap-2.5 bg-background px-4 text-left text-sm font-medium hover:bg-muted focus-visible:-outline-offset-2 sm:px-6"
+      className="flex min-h-14 items-center gap-2 bg-background px-2.5 min-[380px]:gap-2.5 min-[380px]:px-3 text-left text-sm font-medium hover:bg-muted focus-visible:-outline-offset-2"
     >
       {icon}
-      {children}
+      {result ? (
+        <span aria-hidden className="font-bold">
+          {result.ok ? "Copied" : "Copy failed"}
+        </span>
+      ) : (
+        children
+      )}
       <StatusIcon
         aria-hidden
         className={cn(
-          "ml-auto size-4 shrink-0",
+          "ml-auto size-4 shrink-0 max-[379px]:hidden",
           !result
             ? "text-muted-foreground"
             : result.ok

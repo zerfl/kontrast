@@ -13,7 +13,8 @@ export type TargetId = (typeof TARGET_IDS)[number]
 export type PairState = {
   fg: string
   bg: string
-  locked: FixTarget | null
+  /** The color a fix keeps; the other one changes. */
+  locked: FixTarget
   targetId: TargetId
   algorithm: FixingAlgorithm
   autoFix: boolean
@@ -33,7 +34,7 @@ export const DEFAULT_PAIR: PairState = {
 const LOCKS: Record<string, PairState["locked"]> = {
   fg: "fg",
   bg: "bg",
-  none: null,
+  none: "bg", // links from when neither had to be locked; the foreground changed
 }
 
 function parseBias(value: string): number | null {
@@ -73,7 +74,7 @@ export function serializePair(state: PairState): string {
   return new URLSearchParams({
     fg: state.fg.slice(1),
     bg: state.bg.slice(1),
-    lock: state.locked ?? "none",
+    lock: state.locked,
     target: state.targetId.toLowerCase(),
     algorithm: state.algorithm,
     fix: state.autoFix ? "1" : "0",

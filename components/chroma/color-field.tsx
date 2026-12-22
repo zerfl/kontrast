@@ -9,18 +9,19 @@ type Props = {
   label: string
   value: string
   displayValue: string // value after fixing (may differ from input)
-  locked: boolean
+  /** Kept as is while a fix changes the other color. */
+  kept: boolean
   onChange: (hex: string) => void
-  onToggleLock: () => void
+  onKeep: () => void
 }
 
 export function ColorField({
   label,
   value,
   displayValue,
-  locked,
+  kept,
   onChange,
-  onToggleLock,
+  onKeep,
 }: Props) {
   const id = useId()
   const errorId = `${id}-error`
@@ -50,8 +51,8 @@ export function ColorField({
   const diff = displayValue.toLowerCase() !== value.toLowerCase()
 
   const iconColor =
-    contrastRatio(displayValue, "#ffffff") >
-    contrastRatio(displayValue, "#000000")
+    contrastRatio(value, "#ffffff") >
+    contrastRatio(value, "#000000")
       ? "#ffffff"
       : "#000000"
 
@@ -60,11 +61,16 @@ export function ColorField({
       {/* Swatch + native color input */}
       <div
         className="relative w-14 shrink-0 min-[380px]:w-20 border-r border-input has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
-        style={{ backgroundColor: displayValue }}
+        style={{
+          // The typed color, with the result beside it once they differ.
+          background: diff
+            ? `linear-gradient(90deg, ${value} 50%, ${displayValue} 50%)`
+            : value,
+        }}
       >
         <input
           type="color"
-          value={displayValue}
+          value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-label={`${label} color picker`}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
@@ -125,23 +131,27 @@ export function ColorField({
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={onToggleLock}
-        aria-pressed={locked}
-        aria-label={`Lock ${label.toLowerCase()}`}
+      <label
         className={cn(
-          "flex w-16 shrink-0 min-[380px]:w-18 flex-col items-center justify-center gap-1.5 border-l border-input text-xs font-medium",
-          locked ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+          "flex w-16 shrink-0 flex-col items-center justify-center gap-1.5 border-l border-input text-xs font-medium min-[380px]:w-18 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+          kept ? "bg-primary text-primary-foreground" : "hover:bg-muted",
         )}
       >
-        {locked ? (
+        <input
+          type="radio"
+          name="keep"
+          checked={kept}
+          onChange={onKeep}
+          aria-label={`Keep ${label.toLowerCase()}`}
+          className="sr-only"
+        />
+        {kept ? (
           <Lock aria-hidden className="size-4" />
         ) : (
           <LockOpen aria-hidden className="size-4" />
         )}
-        {locked ? "Locked" : "Lock"}
-      </button>
+        Keep
+      </label>
     </div>
   )
 }
