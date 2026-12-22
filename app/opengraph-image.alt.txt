@@ -1,0 +1,1 @@
+kontrast: WCAG accessible color pairs. The same green text fails AA at 1.65:1 on a light background and passes at 4.50:1 on the corrected dark one.
