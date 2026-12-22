@@ -15,7 +15,8 @@ export type FixTarget = "fg" | "bg"
 
 /* ---------- Hex <-> RGB ---------- */
 
-export function normalizeHex(hex: string): string {
+/** Parses a 3 or 6 digit hex color, with or without "#". Returns null if invalid. */
+export function parseHex(hex: string): string | null {
   let h = hex.trim().replace(/^#/, "")
   if (h.length === 3) {
     h = h
@@ -23,8 +24,13 @@ export function normalizeHex(hex: string): string {
       .map((c) => c + c)
       .join("")
   }
-  if (!/^[0-9a-fA-F]{6}$/.test(h)) return "#000000"
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return null
   return "#" + h.toLowerCase()
+}
+
+/** Like parseHex, but falls back to black. Use parseHex for user input. */
+export function normalizeHex(hex: string): string {
+  return parseHex(hex) ?? "#000000"
 }
 
 export function hexToRgb(hex: string): RGB {

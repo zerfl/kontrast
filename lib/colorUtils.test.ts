@@ -6,6 +6,7 @@ import {
   hexToRgb,
   maxPossibleContrast,
   normalizeHex,
+  parseHex,
   rgbToHex,
   runFix,
 } from "./colorUtils"
@@ -32,6 +33,25 @@ describe("maxPossibleContrast", () => {
         Math.max(contrastRatio(hex, "#000000"), contrastRatio(hex, "#ffffff")),
         10,
       )
+    },
+  )
+})
+
+describe("parseHex", () => {
+  it.each([
+    ["ff3366", "#ff3366"],
+    ["#FF3366", "#ff3366"],
+    ["abc", "#aabbcc"],
+    ["#F0A", "#ff00aa"],
+  ])("accepts %s", (input, expected) => {
+    expect(parseHex(input)).toBe(expected)
+  })
+
+  it.each(["", "#", "ff", "ff33", "ff336", "ff3366aa", "red", "ff33gg"])(
+    'rejects "%s"',
+    (input) => {
+      expect(parseHex(input)).toBeNull()
+      expect(normalizeHex(input)).toBe("#000000")
     },
   )
 })

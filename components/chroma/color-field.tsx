@@ -2,7 +2,7 @@
 
 import { Lock, LockOpen, Pipette } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { normalizeHex } from "@/lib/colorUtils"
+import { parseHex } from "@/lib/colorUtils"
 import { useId, useState } from "react"
 
 type Props = {
@@ -25,17 +25,26 @@ export function ColorField({
   onToggleLock,
 }: Props) {
   const id = useId()
+  const errorId = `${id}-error`
   const [raw, setRaw] = useState(value.replace(/^#/, ""))
+  const [invalid, setInvalid] = useState(false)
 
   // keep text in sync when value changes from outside
   const [prevValue, setPrevValue] = useState(value)
   if (value !== prevValue) {
     setPrevValue(value)
     setRaw(value.replace(/^#/, ""))
+    setInvalid(false)
   }
 
   const handleBlur = () => {
-    const normalized = normalizeHex("#" + raw)
+    const normalized = parseHex(raw)
+    if (!normalized) {
+      // Keep the last valid color and the typed text so it can be corrected.
+      setInvalid(true)
+      return
+    }
+    setInvalid(false)
     onChange(normalized)
     setRaw(normalized.replace(/^#/, ""))
   }
@@ -105,33 +114,48 @@ export function ColorField({
             <input
               id={id}
               value={raw}
-              onChange={(e) =>
-                setRaw(e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 6))
-              }
+              onChange={(e) => {
+                // The "#" is already shown in front of the input.
+                const next = e.target.value.replace(/^\s*#/, "")
+                setRaw(next)
+                if (parseHex(next)) setInvalid(false)
+              }}
               onBlur={handleBlur}
               onKeyDown={(e) => {
                 if (e.key === "Enter") (e.target as HTMLInputElement).blur()
               }}
               spellCheck={false}
               autoComplete="off"
+              aria-invalid={invalid}
+              aria-describedby={invalid ? errorId : undefined}
               className="w-full min-w-0 bg-transparent font-mono text-base tracking-wider outline-none"
             />
           </div>
           {/* Always render to reserve vertical space — prevents the controls
               below from jumping when a color diff appears mid-interaction
               (e.g. dragging the brightness slider). */}
-          <div
-            className={cn(
-              "mt-1 flex items-center gap-1.5 text-[11px] text-primary transition-opacity duration-150",
-              diff ? "opacity-100" : "invisible opacity-0",
-            )}
-            aria-hidden={!diff}
-          >
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
-            <span className="truncate font-mono">
-              → {displayValue.toUpperCase()}
-            </span>
-          </div>
+          {invalid ? (
+            <p
+              id={errorId}
+              role="alert"
+              className="mt-1 truncate text-[11px] text-destructive"
+            >
+              Enter 3 or 6 hex digits
+            </p>
+          ) : (
+            <div
+              className={cn(
+                "mt-1 flex items-center gap-1.5 text-[11px] text-primary transition-opacity duration-150",
+                diff ? "opacity-100" : "invisible opacity-0",
+              )}
+              aria-hidden={!diff}
+            >
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
+              <span className="truncate font-mono">
+                → {displayValue.toUpperCase()}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>
