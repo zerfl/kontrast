@@ -22,7 +22,7 @@ describe("serializePair", () => {
   it("survives a round trip for every option", () => {
     for (const targetId of TARGET_IDS) {
       for (const algorithm of FIXING_ALGORITHMS) {
-        for (const locked of ["fg", "bg", null] as const) {
+        for (const locked of ["fg", "bg"] as const) {
           for (const bias of [-100, 0, 100]) {
             const state: PairState = {
               fg: "#012abc",
@@ -67,6 +67,10 @@ describe("parsePairParams", () => {
       bg: "#ffffff",
       bias: 7,
     })
+  })
+
+  it("reads old links without a lock as keeping the background", () => {
+    expect(parsePairParams({ lock: "none" }).locked).toBe("bg")
   })
 
   it("takes the first of repeated parameters", () => {

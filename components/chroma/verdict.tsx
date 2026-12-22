@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react"
+import { Check, Undo2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type Diagnosis = { title: string; body: string }
@@ -6,21 +6,32 @@ export type Diagnosis = { title: string; body: string }
 type Props = {
   ratio: number
   target: { label: string; value: number }
+  /** Ratio before the fix, if the output differs from the input. */
+  previousRatio: number | null
   autoFix: boolean
   /** Why auto-fix missed the target, if it did. */
   diagnosis: Diagnosis | null
   onFix: () => void
+  onUndo: () => void
 }
 
-export function Verdict({ ratio, target, autoFix, diagnosis, onFix }: Props) {
+export function Verdict({
+  ratio,
+  previousRatio,
+  target,
+  autoFix,
+  diagnosis,
+  onFix,
+  onUndo,
+}: Props) {
   const pass = ratio >= target.value
   return (
     <section
       aria-label="Result"
       // Fits the button at all times, so nothing jumps when it goes away.
-      className="flex min-h-20 items-center justify-between gap-4 border-b border-foreground px-4 py-3 sm:px-6"
+      className="flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-foreground px-4 py-3 sm:px-6"
     >
-      <div className="flex min-w-0 items-start gap-3">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
         <PassMark pass={pass} className="mt-0.5 size-7" />
         <div className="min-w-0">
           <p className="text-lg font-bold leading-6 sm:leading-8">
@@ -28,18 +39,15 @@ export function Verdict({ ratio, target, autoFix, diagnosis, onFix }: Props) {
               {pass ? "Passes" : "Fails"} {target.label}
             </span>{" "}
             <span className="font-normal tabular-nums text-muted-foreground max-sm:block max-sm:text-base">
-              {ratio.toFixed(2)}:1, needs {target.value.toFixed(1)}:1
+              {ratio.toFixed(2)}:1,{" "}
+              {pass && previousRatio !== null
+                ? `was ${previousRatio.toFixed(2)}:1`
+                : `needs ${target.value.toFixed(1)}:1`}
             </span>
           </p>
-          {diagnosis && (
-            <div role="alert" className="mt-1 max-w-[62ch] text-sm leading-relaxed">
-              <p className="font-bold">{diagnosis.title}</p>
-              <p>{diagnosis.body}</p>
-            </div>
-          )}
         </div>
       </div>
-      {!pass && !autoFix && (
+      {!pass && !autoFix ? (
         <button
           type="button"
           onClick={onFix}
@@ -47,6 +55,26 @@ export function Verdict({ ratio, target, autoFix, diagnosis, onFix }: Props) {
         >
           Fix this pair
         </button>
+      ) : (
+        previousRatio !== null && (
+          <button
+            type="button"
+            onClick={onUndo}
+            className="flex h-11 shrink-0 items-center gap-2 border border-foreground px-5 text-sm font-bold hover:bg-muted"
+          >
+            <Undo2 aria-hidden className="size-4" />
+            Undo
+          </button>
+        )
+      )}
+      {diagnosis && (
+        <div
+          role="alert"
+          className="mb-1 w-full text-sm leading-relaxed sm:pl-10"
+        >
+          <p className="font-bold">{diagnosis.title}</p>
+          <p className="max-w-[70ch]">{diagnosis.body}</p>
+        </div>
       )}
     </section>
   )
