@@ -7,3 +7,6 @@
 - CI is one job with sequential steps; its `SITE_URL` and `SITE_NAME` are placeholders used only for the build.
 - Hex fields keep invalid text visible instead of filtering or truncating it, so a typo or pasted color name never turns into a different valid color.
 - `normalizeHex` keeps its black fallback for internal callers; user input goes through `parseHex`, which returns `null` when invalid.
+- The page reads its state from the URL on the server, so shared links render without a flash of the default colors; the page is therefore rendered per request.
+- The URL is rewritten in place (no history entries) and always lists every setting, so links keep working if a default changes.
+- Copied CSS variables are named `--foreground` and `--background`.
