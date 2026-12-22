@@ -18,27 +18,27 @@ export function OutputBar({ fg, bg, query }: Props) {
       className="grid grid-cols-2 gap-2 rounded-md border border-border bg-card p-3 sm:flex sm:flex-wrap"
     >
       <CopyButton
-        name="foreground hex"
+        name={`foreground ${fg}`}
         getText={() => fg}
         icon={<Swatch color={fg} />}
       >
         <span className="font-mono">{fg}</span>
       </CopyButton>
       <CopyButton
-        name="background hex"
+        name={`background ${bg}`}
         getText={() => bg}
         icon={<Swatch color={bg} />}
       >
         <span className="font-mono">{bg}</span>
       </CopyButton>
       <CopyButton
-        name="CSS variables"
+        name="CSS vars"
         getText={() =>
           `:root {\n  --foreground: ${fg};\n  --background: ${bg};\n}\n`
         }
         icon={<Braces className="h-3.5 w-3.5" aria-hidden />}
       >
-        CSS variables
+        CSS vars
       </CopyButton>
       <CopyButton
         name="link"
