@@ -14,12 +14,12 @@ cp .env.template .env.local
 pnpm dev
 ```
 
-Fill in `.env.local` before starting. Both values are required, for the dev server and for builds:
+Fill in `.env.local` before starting. `SITE_URL` is required, for the dev server and for builds:
 
 | Variable | Meaning | Example |
 | --- | --- | --- |
 | `SITE_URL` | Full address of the site, used in metadata and link previews | `http://localhost:3000` |
-| `SITE_NAME` | Site name used in metadata | `kontrast` |
+| `SITE_NAME` | Site name used in metadata (optional, defaults to `kontrast`) | `kontrast` |
 
 The app then runs at http://localhost:3000.
 
@@ -38,6 +38,6 @@ The app then runs at http://localhost:3000.
 
 Run lint, type check, tests and build locally before merging. CI runs the same checks, but only when started by hand: open **Actions → CI → Run workflow** on GitHub, or run `gh workflow run ci.yml --ref <branch>`.
 
-Merging to `main` deploys the live site through Vercel. `SITE_URL` and `SITE_NAME` must be set in the Vercel project.
+Merging to `main` deploys the live site through Vercel. `SITE_URL` must be set for Production in the Vercel project. Preview builds need no variables: they use the address Vercel gives each deployment (`VERCEL_URL`).
 
 Design decisions are recorded in [docs/decisions.md](docs/decisions.md).

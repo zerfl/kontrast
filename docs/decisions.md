@@ -23,3 +23,4 @@
 - Swapping also swaps which side is kept, so the same color stays protected.
 - Brightness and method sit in a closed "Fine-tune" section that opens by itself when a link uses them.
 - The target picker shows which levels the pair reaches, so there is no separate results table.
+- Vercel previews without `SITE_URL` use their own `VERCEL_URL`; everywhere else a missing `SITE_URL` still fails the build, so production never publishes a wrong address.
