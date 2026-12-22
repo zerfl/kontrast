@@ -1,8 +1,8 @@
 # kontrast
 
-[kontrast.dev](https://kontrast.dev) turns two colors into a pair that meets WCAG contrast. Lock one color, pick a target (AA or AAA) and an algorithm, and it adjusts the other color until the pair passes.
+[kontrast.dev](https://kontrast.dev) turns two colors into a pair that meets WCAG contrast. Lock one color, pick a target (AA or AAA) and an algorithm, and it adjusts the other color until the pair passes. Copy the result as hex or CSS variables, or share it as a link.
 
-Built with Next.js, React and Tailwind CSS. Everything runs in the browser; there is no backend.
+Built with Next.js, React and Tailwind CSS. There is no database.
 
 ## Setup
 
